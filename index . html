@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday My Love</title>
+  <style>
+    :root {
+      --cream: #fdf6f0;
+      --blush: #f7dce0;
+      --rose-gold: #d4a5a5;
+      --burgundy: #4a252d;
+      --burgundy-soft: #6b3843;
+      --text-muted: #7a525b;
+      --card-bg: #fffaf7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background: linear-gradient(160deg, var(--cream) 0%, var(--blush) 100%);
+      color: var(--burgundy);
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+
+    /* Subtle ambient sparkles background */
+    .sparkles-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--rose-gold) 70%, transparent 100%);
+      opacity: 0;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0.5);
+      }
+      50% {
+        opacity: 0.85;
+        transform: scale(1.35);
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Interactive Envelope Reveal */
+    .envelope-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 72vh;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .envelope-screen.fade-out {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .envelope-heading {
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--burgundy);
+      margin-bottom: 28px;
+      letter-spacing: 0.4px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 268px;
+      height: 178px;
+      cursor: pointer;
+      margin-bottom: 26px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-wrapper:active {
+      transform: scale(0.98);
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(150deg, #fffcf9 0%, #f6dede 100%);
+      border: 1.5px solid var(--rose-gold);
+      border-radius: 14px;
+      box-shadow: 0 20px 42px rgba(74, 37, 45, 0.16);
+      overflow: hidden;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 134px solid transparent;
+      border-right: 134px solid transparent;
+      border-top: 98px solid #ecd0ce;
+      transform-origin: top center;
+      transition: transform 0.55s ease;
+      z-index: 2;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-bottom-left {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 134px solid #f7e3e0;
+      border-top: 90px solid transparent;
+      z-index: 1;
+    }
+
+    .envelope-bottom-right {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-right: 134px solid #f1d8d4;
+      border-top: 90px solid transparent;
+      z-index: 1;
+    }
+
+    .heart-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(74, 37, 45, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      z-index: 3;
+      animation: pulse 1.9s infinite;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .envelope-wrapper.open .heart-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .tap-hint {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      background: rgba(255, 250, 247, 0.85);
+      border: 1px solid rgba(212, 165, 165, 0.65);
+      padding: 12px 24px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(74, 37, 45, 0.1);
+    }
+
+    /* Gift Card */
+    .gift-card {
+      background: rgba(255, 250, 247, 0.95);
+      border-radius: 24px;
+      padding: 28px 22px 30px;
+      box-shadow: 0 22px 48px rgba(74, 37, 45, 0.14);
+      border: 1.5px solid rgba(212, 165, 165, 0.55);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .gift-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-title {
+      font-size: 1.75rem;
+      font-weight: 500;
+      color: var(--burgundy);
+      margin-bottom: 22px;
+    }
+
+    /* Tilted Polaroid Photo Frame */
+    .polaroid {
+      background: #ffffff;
+      padding: 12px 12px 30px;
+      border-radius: 8px;
+      box-shadow: 0 12px 26px rgba(74, 37, 45, 0.13);
+      margin: 0 auto 24px;
+      max-width: 280px;
+      transform: rotate(-1.8deg);
+      border: 1px solid rgba(212, 165, 165, 0.35);
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg);
+    }
+
+    .photo-input {
+      display: none;
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 4.5;
+      background: var(--cream);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px dashed var(--rose-gold);
+      cursor: pointer;
+    }
+
+    .photo-box.has-image {
+      border-style: solid;
+      border-color: rgba(212, 165, 165, 0.25);
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      padding: 16px;
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .polaroid-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .polaroid-caption {
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--burgundy);
+    }
+
+    .upload-btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--blush);
+      color: var(--burgundy);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--rose-gold);
+    }
+
+    /* Message */
+    .message-box {
+      background: rgba(253, 246, 240, 0.95);
+      border: 1px solid rgba(212, 165, 165, 0.45);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 24px;
+    }
+
+    .message-text {
+      font-size: 1.05rem;
+      line-height: 1.82;
+      color: var(--burgundy);
+      text-align: center;
+    }
+
+    /* Spotify Section */
+    .spotify-section {
+      margin-bottom: 24px;
+    }
+
+    .spotify-embed {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(74, 37, 45, 0.09);
+      margin-bottom: 12px;
+    }
+
+    .spotify-embed iframe {
+      display: block;
+      width: 100%;
+      height: 152px;
+      border: 0;
+      border-radius: 12px;
+    }
+
+    .spotify-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      text-decoration: none;
+      background: var(--burgundy);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(74, 37, 45, 0.2);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .spotify-btn:hover {
+      background: var(--burgundy-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Send Love Button */
+    .love-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--blush);
+      color: var(--burgundy);
+      border: 1.5px solid var(--rose-gold);
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(74, 37, 45, 0.12);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .love-btn:hover {
+      background: #f2cfd4;
+      transform: translateY(-1px);
+    }
+
+    .love-btn:active {
+      transform: scale(0.96);
+    }
+
+    .love-count {
+      margin-top: 10px;
+      min-height: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Floating Hearts */
+    .floating-heart {
+      position: fixed;
+      bottom: 20px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 9999;
+      animation: floatUp ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.85) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-82vh) scale(1.35) rotate(18deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="sparkles-layer" class="sparkles-layer" aria-hidden="true"></div>
+
+  <div class="container">
+    <section id="envelope-screen" class="envelope-screen">
+      <h1 class="envelope-heading">For My Love</h1>
+
+      <div id="envelope-wrapper" class="envelope-wrapper" role="button" tabindex="0" aria-label="Tap to open your birthday letter">
+        <div class="envelope-body">
+          <div class="envelope-bottom-left"></div>
+          <div class="envelope-bottom-right"></div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="heart-seal" aria-hidden="true">&#10084;</div>
+      </div>
+
+      <button id="open-btn" type="button" class="tap-hint">Tap to open your birthday letter</button>
+    </section>
+
+    <main id="gift-card" class="gift-card hidden">
+      <h2 class="card-title">Happy Birthday My Love</h2>
+
+      <div class="polaroid">
+        <input id="photo-input" class="photo-input" type="file" accept="image/*" />
+        <label id="photo-box" for="photo-input" class="photo-box">
+          <div id="photo-placeholder" class="photo-placeholder">
+            <span aria-hidden="true" style="font-size: 1.8rem;">&#128247;</span>
+            <span>Choose a photo</span>
+          </div>
+          <img id="photo-preview" class="hidden" src="" alt="Birthday memory" />
+        </label>
+        <div class="polaroid-footer">
+          <span class="polaroid-caption">Always yours</span>
+          <label for="photo-input" class="upload-btn">Upload Photo</label>
+        </div>
+      </div>
+
+      <div class="message-box">
+        <p class="message-text">Happy birthday my love I love you so much you truly mean the world to me and I always be right there for you whenever you need me I love my time with you and wish I could spend my whole life with you Honestly Ive never loved anyone more than I love you I adore you more than anything else and you truly deserve all my love and all the best You are my favourite person in the entire world and my heart feels at home whenever Im with you No matter where life takes us you will always have a special place in my soul that nobody else could ever touch You make ordinary days feel brilliant just by being in them and loving you is the easiest thing Ive ever done Every single day with you teaches me something new about tenderness I always want you to be happy in your life with or without me and Ill always wish you well my love Thank you for being you because you truly are one in a million</p>
+      </div>
+
+      <div class="spotify-section">
+        <div class="spotify-embed">
+          <iframe
+            src="https://open.spotify.com/embed/track/3GUSidbQwd7xuvU6AQorRh?utm_source=generator"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Spotify Track">
+          </iframe>
+        </div>
+        <a
+          class="spotify-btn"
+          href="https://open.spotify.com/track/3GUSidbQwd7xuvU6AQorRh"
+          target="_blank"
+          rel="noopener noreferrer">
+          Open in Spotify
+        </a>
+      </div>
+
+      <div>
+        <button id="love-btn" type="button" class="love-btn">
+          <span aria-hidden="true">&#10084;&#65039;</span>
+          <span>Send Love</span>
+        </button>
+        <p id="love-count" class="love-count"></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var sparklesLayer = document.getElementById('sparkles-layer');
+      var envelopeScreen = document.getElementById('envelope-screen');
+      var envelopeWrapper = document.getElementById('envelope-wrapper');
+      var openBtn = document.getElementById('open-btn');
+      var giftCard = document.getElementById('gift-card');
+
+      var photoInput = document.getElementById('photo-input');
+      var photoBox = document.getElementById('photo-box');
+      var photoPlaceholder = document.getElementById('photo-placeholder');
+      var photoPreview = document.getElementById('photo-preview');
+
+      var loveBtn = document.getElementById('love-btn');
+      var loveCountEl = document.getElementById('love-count');
+
+      var opened = false;
+      var loveCount = 0;
+
+      // Create subtle ambient sparkles
+      for (var s = 0; s < 22; s++) {
+        var dot = document.createElement('span');
+        dot.className = 'sparkle';
+        dot.style.left = (Math.random() * 100) + '%';
+        dot.style.top = (Math.random() * 100) + '%';
+        dot.style.setProperty('--dur', (3 + Math.random() * 3.5).toFixed(1) + 's');
+        dot.style.setProperty('--delay', (Math.random() * 4).toFixed(1) + 's');
+        sparklesLayer.appendChild(dot);
+      }
+
+      function spawnHearts(amount) {
+        var hearts = ['❤️', '💗', '💖', '💕', '🤍'];
+        for (var i = 0; i < amount; i++) {
+          (function (idx) {
+            setTimeout(function () {
+              var el = document.createElement('span');
+              el.className = 'floating-heart';
+              el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+              el.style.left = (8 + Math.random() * 84) + 'vw';
+              el.style.fontSize = (20 + Math.random() * 16) + 'px';
+              var duration = 2.4 + Math.random() * 1.4;
+              el.style.animationDuration = duration + 's';
+              document.body.appendChild(el);
+
+              setTimeout(function () {
+                if (el.parentNode) {
+                  el.parentNode.removeChild(el);
+                }
+              }, duration * 1000 + 120);
+            }, idx * 100);
+          })(i);
+        }
+      }
+
+      function openGift() {
+        if (opened) return;
+        opened = true;
+
+        envelopeWrapper.classList.add('open');
+        spawnHearts(8);
+
+        setTimeout(function () {
+          envelopeScreen.classList.add('fade-out');
+        }, 250);
+
+        setTimeout(function () {
+          envelopeScreen.classList.add('hidden');
+          giftCard.classList.remove('hidden');
+          requestAnimationFrame(function () {
+            giftCard.classList.add('visible');
+          });
+        }, 760);
+      }
+
+      envelopeWrapper.addEventListener('click', openGift);
+      openBtn.addEventListener('click', openGift);
+      envelopeWrapper.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openGift();
+        }
+      });
+
+      photoInput.addEventListener('change', function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        var reader = new FileReader();
+        reader.onload = function (loadEvent) {
+          photoPreview.src = loadEvent.target.result;
+          photoPreview.classList.remove('hidden');
+          photoPlaceholder.classList.add('hidden');
+          photoBox.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      loveBtn.addEventListener('click', function () {
+        loveCount += 1;
+        spawnHearts(10);
+        loveCountEl.textContent = loveCount + (loveCount === 1 ? ' love sent' : ' loves sent');
+      });
+    })();
+  </script>
+</body>
+</html>
